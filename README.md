@@ -26,7 +26,7 @@ Usage
 Run the main application:
 
 Bash
-python main.py
+python movie_project_main.py
 Follow the interactive on-screen terminal menu (Options 0–12).
 
 
