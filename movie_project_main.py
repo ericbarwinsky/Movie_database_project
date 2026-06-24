@@ -6,7 +6,7 @@ import difflib
 import colorama as cr
 import matplotlib.pyplot as plt
 
-import movie_storage_sql as ms
+from storage import movie_storage_sql as ms
 
 
 def print_menu_movie_catalog():
@@ -345,7 +345,7 @@ def main():
         print_menu_movie_catalog()
         user_choice = get_user_menu_number()
         match user_choice:
-            case 0: print(cr.Fore.MAGENTA + "Bye!") ; break
+            case 0: print(cr.Fore.MAGENTA + "Bye!"); break
             case 1: show_movie_catalog(movie_catalog)
             case 2: add_movie_catalog(movie_catalog)
             case 3: delete_movie_catalog(movie_catalog)
@@ -358,7 +358,7 @@ def main():
             case 10: histo_movie_catalog_rating()
             case 11: histo_movie_catalog_year()
             case 12: generate_website(movie_catalog)
-            case _:  print(cr.Fore.RED + "Invalid enter")
+            case _: print(cr.Fore.RED + "Invalid enter")
         input(cr.Fore.MAGENTA + "\nPress enter to continue")
 
 

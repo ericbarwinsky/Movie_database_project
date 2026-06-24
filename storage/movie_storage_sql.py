@@ -3,15 +3,19 @@ import requests
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
 
-script_dir = os.path.dirname(os.path.abspath(__file__))
-env_path = os.path.join(script_dir, ".env")
+storage_dir = os.path.dirname(os.path.abspath(__file__))
+project_root = os.path.abspath(os.path.join(storage_dir, ".."))
 
-load_dotenv(env_path)
+env_path = os.path.join(project_root, ".env")
+load_dotenv(dotenv_path=env_path)
 
 API_KEY = os.getenv("OMDB_API_KEY")
 OMDB_URL = "http://www.omdbapi.com/"
 
-DB_URL = "sqlite:///movies.db"
+data_dir = os.path.join(project_root, "data")
+os.makedirs(data_dir, exist_ok=True)  # Erstellt den data-Ordner, falls er nicht existiert
+DB_URL = f"sqlite:///{os.path.join(data_dir, 'movies.db')}"
+
 engine = create_engine(DB_URL, echo=False)
 
 with engine.connect() as connection:
@@ -57,11 +61,11 @@ def fetch_movie_from_api(title):
             "poster_url": data.get("Poster")
         }
     except requests.exceptions.RequestException:
-        raise ConnectionError("Could not connect to the OMDb API. Please check your internet connection.")
+        raise ConnectionError("Could not connect to the OMDb API.")
 
 
 def list_movies():
-    """Retrieve all movies from the database and return them as a dictionary."""
+    """Retrieve all movies from the database and return them as a dict."""
     with engine.connect() as connection:
         result = connection.execute(text("SELECT title, year, rating, poster_url FROM movies"))
         movies = result.fetchall()
@@ -74,7 +78,8 @@ def add_movie(title, year, rating, poster_url):
     with engine.connect() as connection:
         try:
             connection.execute(
-                text("INSERT INTO movies (title, year, rating, poster_url) VALUES (:title, :year, :rating, :poster_url)"),
+                text("INSERT INTO movies (title, year, rating, poster_url) "
+                     "VALUES (:title, :year, :rating, :poster_url)"),
                 {"title": title, "year": year, "rating": rating, "poster_url": poster_url}
             )
             connection.commit()
@@ -98,7 +103,7 @@ def delete_movie(title):
 
 
 def get_movie_one_data(column):
-    """Retrieve a dictionary mapping movie titles to a single requested column attribute."""
+    """Retrieve a dictionary mapping movie titles to a requested attribute."""
     if column == "release_year":
         db_column = "year"
     else:
